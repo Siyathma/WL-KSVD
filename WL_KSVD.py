@@ -71,6 +71,7 @@ class WL_KSVD(Estimator):
 
     def createWLhash(self, graph_list):
 
+        #initializing a list for documents
         documents = []
         # TODO: parallel implementation
         for graph in graph_list:
@@ -86,7 +87,7 @@ class WL_KSVD(Estimator):
             for i, doc in enumerate(documents)
         ]
 
-        return documents
+        return  documents
 
     def create_vocab(self, corpus):
         d2v_model = Doc2Vec(vector_size=self.n_vocab, min_count=self.min_count, epochs=self.epochs)
@@ -139,16 +140,16 @@ class WL_KSVD(Estimator):
         self._vocab = self.create_vocab(documents)
 
         x = self.calc_coefficients(documents, self._vocab)
+        #
+        # aksvd = ApproximateKSVD(n_components=self.dimensions, max_iter=self.max_iter, tol=self.tol,
+        #          transform_n_nonzero_coefs=self.n_non_zero_coefs)
+        # self._dictionary = aksvd.fit(x).components_
+        #
+        # self._embedding = aksvd.transform(x)
+        #
+        # self.aksvd = aksvd
 
-        aksvd = ApproximateKSVD(n_components=self.dimensions, max_iter=self.max_iter, tol=self.tol,
-                 transform_n_nonzero_coefs=self.n_non_zero_coefs)
-        self._dictionary = aksvd.fit(x).components_
-
-        self._embedding = aksvd.transform(x)
-
-        self.aksvd = aksvd
-
-        return self
+        return x
 
     def get_embedding(self) -> np.array:
         r"""Getting the embedding of graphs.
